@@ -36,6 +36,10 @@ The same test on single genomes, against the pooled groups (all SNPs, Hajji Firu
 
 All fits, including failures, are in [expected/fits.csv](expected/fits.csv).
 
+## Follow-up with Sarazm
+
+Monjukli is one genome, so the [sarazm](sarazm/README.md) folder repeats the test with Sarazm (Tajikistan, Chalcolithic, two genomes). Sarazm gives the same pattern in both Volga groups, and qpAdm cannot separate it from Monjukli. This supports an eastern Iranian-related source, but not Monjukli specifically. The folder has its own code, f-statistics and expected results.
+
 ## Reproduce it
 
 Install ADMIXTOOLS 8.0.2 and numpy, for example with conda:
@@ -82,7 +86,7 @@ Both commands write to a new folder, print the nested tests and compare every fi
 | Source | `Haj` | I4241, I4349 (main); I2323, I2328, I4241 (sensitivity, `trio`) |
 | Right | | Mbuti, Ust'-Ishim, Tianyuan, WHG (Villabruna), Anatolia N, Natufian, Satsurblia, West Siberian HG, Afontova Gora 3, Tepe Abdul Hosein, Onge |
 
-Because Kotias stands for CHG on the left, Satsurblia and Tepe Abdul Hosein are both on the right in every model. The `trio` panel also carries Ganj Dareh, Wezmeh, Seh Gabi and Sarazm when its f-statistics are estimated. None of them is used in these models.
+Because Kotias stands for CHG on the left, Satsurblia and Tepe Abdul Hosein are both on the right in every model. The `trio` panel also carries Ganj Dareh, Wezmeh, Seh Gabi and Sarazm when its f-statistics are estimated. None of them is used in the main models.
 
 - 1,150,639 autosomal 1240K SNPs; 228,560 transversions
 - qpfstats with `allsnps: YES`, `inbreed: NO`, `blgsize: 0.05`, base population Mbuti
@@ -94,7 +98,7 @@ Because Kotias stands for CHG on the left, Satsurblia and Tepe Abdul Hosein are 
 - **It depends on Tutkaul.** Without it, Monjukli is strongly needed in both Volga groups (p ≤ 0.00001) and Hajji Firuz is not.
 - **Nested p-values are approximate.** qpAdm re-estimates its covariance for each model, so a full model can have a slightly higher χ² than a reduced one. Those cases are reported as p = 1.
 - **Progress-Vonyuchka has no good model on all SNPs,** so its preference for Hajji Firuz is weak evidence.
-- **Monjukli is one genome,** and it can itself be modelled with some Hajji Firuz ancestry. Other sources outside this test, such as Sarazm, may fit too.
+- **Monjukli is one genome,** and it can itself be modelled with some Hajji Firuz ancestry. [Sarazm fits equally well](sarazm/README.md), and other untested sources may too.
 - **This favours a type of ancestry.** It does not show a migration from Monjukli-Depe, that every person had this ancestry, or anything about language.
 
 ## Data and citation
