@@ -100,3 +100,7 @@ Because Kotias stands for CHG on the left, Satsurblia and Tepe Abdul Hosein are 
 ## Data and citation
 
 No individual genotypes are included. `fstats/` holds f-statistics: group averages, and one-genome versions for the 37 published ancient targets. The genotypes come from the [AADR](https://doi.org/10.7910/DVN/FFIDCW). If you use this, please cite the AADR, the original publications listed in `samples.csv` and [ADMIXTOOLS](https://github.com/DReichLab/AdmixTools).
+
+## Licence
+
+This repository is released under the [MIT licence](LICENSE). The AADR genotypes it is built from are published separately under CC0 1.0.
