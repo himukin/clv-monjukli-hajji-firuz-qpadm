@@ -1,0 +1,102 @@
+# Monjukli or Hajji Firuz ancestry on the Eneolithic Volga steppe: a nested qpAdm test
+
+Khvalynsk and Berezhnovka-Progress carry ancestry beyond Eastern hunter-gatherers (EHG) and Caucasus hunter-gatherers (CHG). This repository tests whether that extra ancestry is better represented by **Monjukli-Depe** (Turkmenistan, Eneolithic, one genome) or **Hajji Firuz** (north-west Iran, Neolithic). It holds the sample lists, code, f-statistics and expected results needed to check the answer independently.
+
+**Result.** Monjukli is favoured in both Volga groups. Hajji Firuz is not cleanly excluded, and the evidence for Khvalynsk is modest. This is an independent, exploratory analysis that has not been peer reviewed.
+
+## The test
+
+Fitted separately, both sources can pass qpAdm, so neither is excluded. The test therefore offers both at once and removes one at a time:
+
+    full model    T = EHG + CHG + Tutkaul + Monjukli + Hajji Firuz
+    without X     the same model with Monjukli, or Hajji Firuz, removed
+    nested test   chi2(without X) - chi2(full), 1 degree of freedom
+
+A low p-value means the model still needs that source. The right-hand (reference) populations are identical in every model.
+
+People are pooled by group because the two sources are genetically similar and one genome is usually too noisy to separate them. The single-genome results are included to show this.
+
+## Results
+
+p-value for removing each source, all SNPs / transversions only (main panel, Hajji Firuz = I4241 + I4349):
+
+| Target | Remove Monjukli | Remove Hajji Firuz | Full-model p |
+|---|---|---|---|
+| Berezhnovka-Progress (5) | 0.005 / 0.001 | 0.007 / 1.0 | 0.85 / 0.92 |
+| Khvalynsk (30) | 0.043 / 0.013 | 0.18 / 1.0 | 0.90 / 0.80 |
+| Progress-Vonyuchka (2) | 1.0 / 0.37 | 0.00003 / 0.026 | 0.004 / 0.10 |
+
+The same test on single genomes, against the pooled groups (all SNPs, Hajji Firuz = I2323 + I2328 + I4241, "needed" = nested p < 0.05):
+
+| Group | Only Monjukli needed | Only Hajji Firuz needed | Neither clearly needed | Pooled p, removing Monjukli / Hajji Firuz |
+|---|---|---|---|---|
+| Khvalynsk (30) | 6 | 3 | 21 | 0.014 / 0.16 |
+| Berezhnovka-Progress (5) | 2 | 1 | 2 | 0.001 / 0.010 |
+| Progress-Vonyuchka (2) | 0 | 1 | 1 | 0.24 / 0.0004 |
+
+All fits, including failures, are in [expected/fits.csv](expected/fits.csv).
+
+## Reproduce it
+
+Install ADMIXTOOLS 8.0.2 and numpy, for example with conda:
+
+```bash
+conda env create -f environment.yml && conda activate clv-qpadm
+```
+
+**Quick check, no genotypes needed.** Refits all 207 models from the f-statistics in `fstats/`:
+
+```bash
+python verify.py quick
+```
+
+**Full check from public genotypes.** Download the 1240K files (`.geno`, `.snp`, `.ind`) of the Allen Ancient DNA Resource, release v66.p1, from the [AADR Dataverse page](https://doi.org/10.7910/DVN/FFIDCW). This rebuilds every f-statistic and then refits the models:
+
+```bash
+python verify.py full --aadr /path/to/v66.p1_1240K.aadr.patch.PUB
+```
+
+The files used here have these MD5 checksums, the same as on Dataverse:
+
+| File | MD5 |
+|---|---|
+| `v66.p1_1240K.aadr.patch.PUB.geno` (7.1 GB) | `5ea1d2675a271c81e55b8f8b08b3ff3b` |
+| `v66.p1_1240K.aadr.patch.PUB.snp` | `50f66178fc81b8aa087cc4b135317e59` |
+| `v66.p1_1240K.aadr.patch.PUB.ind` | `19a434ac954bcd10dbb8dba1d1188a09` |
+
+Both commands write to a new folder, print the nested tests and compare every fit with `expected/fits.csv`. They end with `REPRODUCED` if every χ² is within 0.05 and every weight within 0.005. The quick check tests the model fitting only; the full check also tests how the f-statistics were made. `--parts main` runs just the first results table. On a busy 8-core Mac with 3 threads, the full check took about 30 minutes and the quick check takes a few minutes.
+
+## Samples and settings
+
+[samples.csv](samples.csv) lists every genome with its AADR ID, role, group, site, date and source publication.
+
+| Role | Label | Genomes |
+|---|---|---|
+| Target | `BP` Berezhnovka-Progress | I22199, I22200, I22201, I22202, PG2004 |
+| Target | `KhvAll` Khvalynsk | 30: 28 from the Khvalynsk cemeteries, I20188 (Saratov) and I6908 (Lebyazhinka) |
+| Target | `PV` Progress-Vonyuchka | PG2001, VJ1001 |
+| Source | `EHG` | I0061, I0211 |
+| Source | `CHG` | Kotias KK1 |
+| Source | `TTK` | Tutkaul TTK001 |
+| Source | `Mon` | Monjukli-Depe NEO310 |
+| Source | `Haj` | I4241, I4349 (main); I2323, I2328, I4241 (sensitivity, `trio`) |
+| Right | | Mbuti, Ust'-Ishim, Tianyuan, WHG (Villabruna), Anatolia N, Natufian, Satsurblia, West Siberian HG, Afontova Gora 3, Tepe Abdul Hosein, Onge |
+
+Because Kotias stands for CHG on the left, Satsurblia and Tepe Abdul Hosein are both on the right in every model. The `trio` panel also carries Ganj Dareh, Wezmeh, Seh Gabi and Sarazm when its f-statistics are estimated. None of them is used in these models.
+
+- 1,150,639 autosomal 1240K SNPs; 228,560 transversions
+- qpfstats with `allsnps: YES`, `inbreed: NO`, `blgsize: 0.05`, base population Mbuti
+- qpAdm with `inbreed: NO`, `seed: 100013`
+
+## Limits
+
+- **Exploratory.** The nested test was added after earlier fits had been seen, and p-values are not corrected for multiple testing.
+- **It depends on Tutkaul.** Without it, Monjukli is strongly needed in both Volga groups (p ≤ 0.00001) and Hajji Firuz is not.
+- **Nested p-values are approximate.** qpAdm re-estimates its covariance for each model, so a full model can have a slightly higher χ² than a reduced one. Those cases are reported as p = 1.
+- **Progress-Vonyuchka has no good model on all SNPs,** so its preference for Hajji Firuz is weak evidence.
+- **Monjukli is one genome,** and it can itself be modelled with some Hajji Firuz ancestry. Other sources outside this test, such as Sarazm, may fit too.
+- **This favours a type of ancestry.** It does not show a migration from Monjukli-Depe, that every person had this ancestry, or anything about language.
+
+## Data and citation
+
+No individual genotypes are included. `fstats/` holds f-statistics: group averages, and one-genome versions for the 37 published ancient targets. The genotypes come from the [AADR](https://doi.org/10.7910/DVN/FFIDCW). If you use this, please cite the AADR, the original publications listed in `samples.csv` and [ADMIXTOOLS](https://github.com/DReichLab/AdmixTools).

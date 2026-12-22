@@ -1,0 +1,6 @@
+name: clv-qpadm
+channels: [conda-forge, bioconda]
+dependencies:
+  - python>=3.9
+  - numpy
+  - admixtools=8.0.2
