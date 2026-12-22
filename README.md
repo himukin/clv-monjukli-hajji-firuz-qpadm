@@ -40,6 +40,10 @@ All fits, including failures, are in [expected/fits.csv](expected/fits.csv).
 
 Monjukli is one genome, so the [sarazm](sarazm/README.md) folder repeats the test with Sarazm (Tajikistan, Chalcolithic, two genomes). Sarazm gives the same pattern in both Volga groups, and qpAdm cannot separate it from Monjukli. This supports an eastern Iranian-related source, but not Monjukli specifically. The folder has its own code, f-statistics and expected results.
 
+## Follow-up with the five key genomes
+
+The [bp5](bp5/README.md) folder leaves PG2001 and VJ1001 (the Progress-Vonyuchka target) out of every f-statistic and repeats the test on PG2004 and the four Berezhnovka genomes. The result is unchanged: they need an eastern source, Monjukli or Sarazm. Adding Aknashen as a source gives no firm sign of Anatolian-related ancestry from the south in these five.
+
 ## Reproduce it
 
 Install ADMIXTOOLS 8.0.2 and numpy, for example with conda:
