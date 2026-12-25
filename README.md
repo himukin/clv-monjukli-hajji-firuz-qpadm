@@ -12,7 +12,7 @@ Fitted separately, both sources can pass qpAdm, so neither is excluded. The test
     without X     the same model with Monjukli, or Hajji Firuz, removed
     nested test   chi2(without X) - chi2(full), 1 degree of freedom
 
-A low p-value means the model still needs that source. The right-hand (reference) populations are identical in every model.
+A low p-value means the model still needs that source. The right-hand (reference) populations are identical in every model. To run the test by hand, see [Nested qpAdm step by step](#nested-qpadm-step-by-step-on-the-command-line).
 
 People are pooled by group because the two sources are genetically similar and one genome is usually too noisy to separate them. The single-genome results are included to show this.
 
@@ -73,6 +73,86 @@ The files used here have these MD5 checksums, the same as on Dataverse:
 | `v66.p1_1240K.aadr.patch.PUB.ind` | `19a434ac954bcd10dbb8dba1d1188a09` |
 
 Both commands write to a new folder, print the nested tests and compare every fit with `expected/fits.csv`. They end with `REPRODUCED` if every χ² is within 0.05 and every weight within 0.005. The quick check tests the model fitting only; the full check also tests how the f-statistics were made. `--parts main` runs just the first results table. On a busy 8-core Mac with 3 threads, the full check took about 30 minutes and the quick check takes a few minutes.
+
+## Nested qpAdm step by step on the command line
+
+The scripts above only automate this. The test itself needs nothing beyond `qpAdm` from ADMIXTOOLS.
+
+**What it asks.** An ordinary qpAdm p-value asks whether a model fits. A nested test asks whether one source is really needed. You fit the full model, fit it again with one source removed and everything else unchanged, and compare the misfit (χ²). With one source removed, the rise in χ² is tested on 1 degree of freedom: a rise above 3.84 gives p < 0.05, and above 10.83 gives p < 0.001.
+
+The two p-values read in opposite directions:
+
+| p-value | Low means |
+|---|---|
+| Ordinary model p | The model is rejected |
+| Nested p | The removed source is needed |
+
+The example is the first result in [bp5](bp5/README.md#1-five-genomes-pooled): the five Berezhnovka-Progress genomes on all SNPs. Run each step from the top folder of this repository, with the software installed as in [Reproduce it](#reproduce-it).
+
+**1. Write the input files.** The left list has the target first, then the sources. The right list has the reference populations.
+
+```bash
+mkdir -p out_by_hand
+gunzip -c bp5/fstats/trio5_ALL.fs.gz > out_by_hand/trio5_ALL.fs
+printf '%s\n' BP EHG CHG TTK Mon Haj > out_by_hand/full.left
+printf '%s\n' Mbuti Ust Tian WHG Anat Nat Sat WSHG AG3 TAH Onge > out_by_hand/all.right
+cat > out_by_hand/full.par <<'EOF'
+fstatsname: out_by_hand/trio5_ALL.fs
+popleft: out_by_hand/full.left
+popright: out_by_hand/all.right
+inbreed: NO
+details: YES
+seed: 100013
+EOF
+```
+
+**2. Fit the full model.** This takes a few seconds.
+
+```bash
+qpAdm -p out_by_hand/full.par > out_by_hand/full.out
+grep -E 'fixed pat|^ +[01]{5} |best pat' out_by_hand/full.out
+```
+
+**3. Read the table.** qpAdm also tries every smaller model. Each digit in the pattern is a source, in the order of the left list, and `1` means it was removed. These are the lines that matter here (the weights are left out):
+
+```text
+fixed pat  wt  dof     chisq       tail prob
+    00000   0    6     3.255        0.776213     full model
+    00001   1    7    10.281        0.173225     without Hajji Firuz
+    00010   1    7    14.803       0.0386073     without Monjukli
+best pat:  00001  0.173225  chi(nested):  7.025  p-value for nested model:  0.00803606
+```
+
+The `best pat` lines already give a nested p-value, but only for the best model with each number of sources. Here that covers removing Hajji Firuz, not Monjukli.
+
+**4. Work out the nested p-value for any other source.** Subtract the two χ² values. For Monjukli, 14.803 - 3.255 = 11.548:
+
+```bash
+python -c "from math import erfc, sqrt; print(erfc(sqrt(11.548 / 2)))"
+```
+
+This prints about 0.0007, so Monjukli is needed. The formula is for removing one source only. If the χ² does not rise, the p-value is 1.
+
+**5. Match the published values.** The results in this repository come from fitting each smaller model in its own run. qpAdm then re-estimates its covariance, so the numbers differ slightly from the table above. To do the same for Monjukli:
+
+```bash
+grep -v '^Mon$' out_by_hand/full.left > out_by_hand/no_Mon.left
+sed 's/full.left/no_Mon.left/' out_by_hand/full.par > out_by_hand/no_Mon.par
+qpAdm -p out_by_hand/no_Mon.par > out_by_hand/no_Mon.out
+grep '^f4rank: *4' out_by_hand/full.out
+grep '^f4rank: *3' out_by_hand/no_Mon.out
+```
+
+Use the f4rank that is one less than the number of sources: 4 for the full model, 3 with one source removed. The `chisq` values are 3.255 and 14.389, a rise of 11.134, which gives the published p = 0.0008.
+
+**Before trusting a nested p-value**
+
+- Use the same f-statistics file and the same right-hand populations in both models.
+- Check that the full model fits and has no clearly negative weights.
+- Remember that "needed" means needed given these sources and references. It points to a type of ancestry, not to descent from one site.
+- Look for results that hold in several panels and on transversions. Here Monjukli does (p = 0.0004 on transversions) and Hajji Firuz does not (p = 1).
+
+To run it on transversions, replace `trio5_ALL` with `trio5_TV` everywhere in step 1.
 
 ## Samples and settings
 
