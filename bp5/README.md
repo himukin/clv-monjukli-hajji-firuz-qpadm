@@ -80,6 +80,8 @@ python bp5/verify_bp5.py full --aadr /path/to/v66.p1_1240K.aadr.patch.PUB
 
 Both end with `REPRODUCED` if every χ² is within 0.05 and every defined weight within 0.005. `--parts trio5` runs one panel only.
 
+The main README also shows [how to run one of these tests by hand](../README.md#nested-qpadm-step-by-step-on-the-command-line) with `qpAdm` alone.
+
 ## Samples
 
 Aknashen is AADR group `Armenia_Aknashen_N`: I3931.AG.TW (Lazaridis et al. 2022, [doi:10.1126/science.abm4247](https://doi.org/10.1126/science.abm4247); this data version from Lazaridis et al. 2025, [doi:10.1038/s41586-024-08531-5](https://doi.org/10.1038/s41586-024-08531-5)) and NEO110.SG (Allentoft et al. 2024, [doi:10.1038/s41586-023-06865-0](https://doi.org/10.1038/s41586-023-06865-0)). Sarazm is I4290.AG and I4910.AG, as in [../sarazm](../sarazm/README.md). All other samples are in [../samples.csv](../samples.csv). Satsurblia and Tepe Abdul Hosein are on the right in every model.
